@@ -37,9 +37,9 @@ $ python3 skills/experiment-isolation/scripts/token_count.py receipt.json
 
 ## Before and after
 
-| Before isolation | After isolation |
-|---|---|
-| <img src="docs/assets/dashboard-before.png" width="480" alt="Audit showing 100% overlap between two draft experiments"> | <img src="docs/assets/dashboard-after.png" width="480" alt="Audit showing 0% overlap after isolation"> |
+[<img src="docs/assets/dashboard-after.png" width="820" alt="Dashboard after isolation: the before matrix shows 100% overlap and the before/after cards show 100% to 0%">](docs/assets/dashboard-after.png)
+
+The matrix is the before snapshot; the before/after cards show the change from 100% to 0%. See the [before-isolation screenshot](docs/assets/dashboard-before.png) for the starting state.
 
 The dashboard reads `audit.json`, `receipt.json`, and `verify.json` from the lab directory. The evidence panel shows the in-engine `ceil(chars/4)` receipt estimate (106); the measured `o200k_base` count for the same receipt is 121. See [docs/token-count.md](docs/token-count.md) for the three token scopes.
 
