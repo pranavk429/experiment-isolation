@@ -35,6 +35,8 @@ $ python3 skills/experiment-isolation/scripts/token_count.py receipt.json
 121
 ```
 
+The `experiment-isolation` command above is the installed entry point (`pip install -e .`). The portable skill wrapper in [How to use it](#how-to-use-it) needs no install.
+
 ## Before and after
 
 [<img src="docs/assets/dashboard-after.png" width="820" alt="Dashboard after isolation: the before matrix shows 100% overlap and the before/after cards show 100% to 0%">](docs/assets/dashboard-after.png)
