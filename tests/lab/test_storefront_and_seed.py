@@ -66,7 +66,7 @@ def test_storefront_flag_card_renders_variants_and_control(storefront: ModuleTyp
         },
     )
     assert "Only 3 seats left — save 20% today." in pricing_urgent
-    assert "preview urgent" in pricing_urgent
+    assert "Rendered variant" in pricing_urgent
 
     pricing_control = storefront.flag_card(
         "pricing_banner",
@@ -79,7 +79,7 @@ def test_storefront_flag_card_renders_variants_and_control(storefront: ModuleTyp
         },
     )
     assert "Simple pricing that scales with your team." in pricing_control
-    assert "preview urgent" not in pricing_control
+    assert "Only 3 seats left — save 20% today." not in pricing_control
 
     onboarding_short = storefront.flag_card(
         "onboarding_tip",
@@ -92,7 +92,7 @@ def test_storefront_flag_card_renders_variants_and_control(storefront: ModuleTyp
         },
     )
     assert "Start with a 3-step tour. You can finish setup later." in onboarding_short
-    assert "preview short" in onboarding_short
+    assert "Rendered variant" in onboarding_short
 
     onboarding_control = storefront.flag_card(
         "onboarding_tip",
@@ -105,7 +105,7 @@ def test_storefront_flag_card_renders_variants_and_control(storefront: ModuleTyp
         },
     )
     assert "Welcome! Take the full guided tour to set up your workspace." in onboarding_control
-    assert "preview short" not in onboarding_control
+    assert "Start with a 3-step tour. You can finish setup later." not in onboarding_control
 
 
 def test_lab_seed_variants_match_storefront_and_cleanup_targets_only_exp_iso(

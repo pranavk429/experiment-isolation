@@ -2,69 +2,164 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>${section_title} · Experiment Isolation Lab</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23070b10'/><path d='M25 70 50 24l25 46' stroke='%23c9ff4d' stroke-width='9' fill='none'/></svg>">
+  <meta name="description" content="A local Flagsmith storefront that evaluates two competing experiment flags for one synthetic identity.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d0d0d'/><circle cx='50' cy='50' r='26' fill='none' stroke='%23f4f4f4' stroke-width='6'/><circle cx='50' cy='50' r='12' fill='none' stroke='%23f4f4f4' stroke-width='6'/><circle cx='50' cy='50' r='4' fill='%23ffdd00'/></svg>">
+  <script>
+  (function () {
+    try {
+      var stored = localStorage.getItem("lab-theme");
+      var theme = stored === "light" || stored === "dark"
+        ? stored
+        : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    } catch (error) {
+      document.documentElement.dataset.theme = "light";
+    }
+  }());
+  </script>
+  <link rel="preload" href="/static/fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-<header>
-  <div class="wrap nav">
-    <div class="brand"><span class="mark">I</span> Isolation Lab</div>
-    <nav class="nav-links">${nav_html}<a href="${api_href}">API JSON</a></nav>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="/" aria-label="Experiment Isolation Lab storefront">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/>
+          <circle class="brand-dot" cx="12" cy="12" r="1.4"/>
+        </svg>
+      </span>
+      <span class="brand-name">Experiment Isolation</span>
+      <span class="brand-sub">/ storefront</span>
+    </a>
+    <nav class="nav-links" aria-label="Storefront">
+      ${nav_html}
+      <a href="${api_href}">API JSON</a>
+    </nav>
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
   </div>
 </header>
-<main class="wrap">
-  <section class="hero">
-    <div>
-      <div class="kicker">Flagsmith · local storefront</div>
-      <h1>Two experiments.<br><span>One audience.</span></h1>
-      <p class="lede">This storefront evaluates two live flags for a synthetic visitor. Both experiment drafts target <code>us_mobile</code>, so they compete for the same people. The stable <code>flagsmith_experiment_bucket</code> trait is what makes a disjoint fix possible.</p>
+<main id="main" class="shell">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <span>Lab</span>
+    <span aria-hidden="true">/</span>
+    <span>Storefront</span>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">${section_title}</span>
+  </nav>
+
+  <header class="page-head">
+    <p class="eyebrow">Flagsmith · local storefront</p>
+    <h1 class="display">
+      <span class="display-line">Two experiments.</span>
+      <span class="display-line display-line--marked"><mark class="highlight">One audience.</mark></span>
+    </h1>
+    <p class="lede">This storefront evaluates two live flags for a synthetic visitor. Both experiment drafts target <code>us_mobile</code>, so they compete for the same people. The stable <code>flagsmith_experiment_bucket</code> trait makes a disjoint fix possible.</p>
+  </header>
+
+  <section class="stage" aria-label="Evaluate an identity">
+    <div class="stage-head">
+      <p class="mono-label">Identity evaluation</p>
+      <p class="mono-note">POST /api/v1/identities/</p>
     </div>
-    <form class="identity" method="get" action="/">
-      <h2>Evaluate an identity</h2>
-      <p>Traits are persisted in your local Flagsmith instance.</p>
-      <div class="field">
-        <label for="identifier">Identifier</label>
-        <input id="identifier" name="identifier" value="${identifier}" autocomplete="off" spellcheck="false">
-      </div>
-      <div class="row">
+    <div class="stage-body">
+      <form class="eval-form" method="get" action="/">
+        <h2>Evaluate an identity</h2>
+        <p class="form-note">Traits are persisted in your local Flagsmith instance.</p>
         <div class="field">
-          <label for="country">Country</label>
-          <select id="country" name="country">
-            <option value="US" ${us_selected}>US</option>
-            <option value="GB" ${gb_selected}>GB</option>
-          </select>
+          <label for="identifier">Identifier</label>
+          <input id="identifier" name="identifier" value="${identifier}" autocomplete="off" spellcheck="false">
         </div>
-        <div class="field">
-          <label for="platform">Platform</label>
-          <select id="platform" name="platform">
-            <option value="mobile" ${mobile_selected}>mobile</option>
-            <option value="desktop" ${desktop_selected}>desktop</option>
-          </select>
+        <div class="row">
+          <div class="field">
+            <label for="country">Country</label>
+            <select id="country" name="country">
+              <option value="US" ${us_selected}>US</option>
+              <option value="GB" ${gb_selected}>GB</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="platform">Platform</label>
+            <select id="platform" name="platform">
+              <option value="mobile" ${mobile_selected}>mobile</option>
+              <option value="desktop" ${desktop_selected}>desktop</option>
+            </select>
+          </div>
         </div>
+        <button class="btn btn--ink btn--block" type="submit">Evaluate flags <span aria-hidden="true">→</span></button>
+      </form>
+
+      <div class="identity-column">
+        ${identity_meta}
       </div>
-      <button type="submit">Evaluate flags →</button>
-      ${identity_meta}
-      ${trace}
-    </form>
+    </div>
   </section>
+
   ${notice}
-  <div class="section-head">
-    <h2>${section_title}</h2>
-    <p>SDK/edge evaluation · synthetic traffic</p>
-  </div>
-  <section class="grid">${cards}</section>
-  <section class="trace-panel">
-    <h3>Request trace</h3>
+
+  <section class="section-card">
+    <div class="section-head">
+      <h2>${section_title}</h2>
+      <p class="mono-note">SDK/edge evaluation · synthetic traffic</p>
+    </div>
+    <div class="flag-grid">${cards}</div>
+  </section>
+
+  <section class="section-card">
+    <div class="section-head">
+      <h2>Request trace</h2>
+      <p class="mono-note">Local only</p>
+    </div>
     ${trace_panel_body}
   </section>
-</main>
-<footer>
-  <div class="wrap">
+
+  <footer class="page-footer">
     <span>Local only · synthetic identities · no production data</span>
     <span>Flagsmith ${api_url} · <a href="/api/health">health</a></span>
-  </div>
-</footer>
+  </footer>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById("theme-toggle");
+  var header = document.querySelector(".site-header");
+
+  function label() {
+    var dark = root.dataset.theme === "dark";
+    var text = dark ? "Switch to light theme" : "Switch to dark theme";
+    toggle.setAttribute("aria-label", text);
+    toggle.setAttribute("title", text);
+  }
+
+  toggle.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("lab-theme", next);
+    } catch (error) {}
+    label();
+  });
+
+  function onScroll() {
+    header.classList.toggle("is-stuck", window.scrollY > 8);
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  label();
+  onScroll();
+}());
+</script>
 </body>
 </html>

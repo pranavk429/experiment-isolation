@@ -150,34 +150,34 @@ def flag_card(name: str, flag: Dict[str, Any]) -> str:
     value = flag.get("value")
     variant = flag.get("variant") or value
     enabled = bool(flag.get("enabled"))
-    on_class = "on" if enabled else "off"
-    state_text = "flag on" if enabled else "flag off"
+    state_class = "chip--positive" if enabled else "chip--negative"
+    state_text = "Flag on" if enabled else "Flag off"
     is_variant = enabled and str(value) == spec["variant_key"]
-    preview_class = f" {spec['variant_key']}" if is_variant else ""
     preview_copy = spec["variant_copy"] if is_variant else spec["control"]
     if not enabled:
-        experiment_note = "flag disabled"
+        experiment_note = "Flag disabled."
     elif flag.get("experiment_name"):
-        prefix = "in experiment" if flag.get("in_experiment") else "outside audience"
-        experiment_note = f"{prefix}: <b>{_esc(flag['experiment_name'])}</b>"
+        prefix = "In experiment" if flag.get("in_experiment") else "Outside audience"
+        experiment_note = f'{prefix}: <strong>{_esc(flag["experiment_name"])}</strong>'
     else:
-        experiment_note = "not reporting (draft or no experiment)"
+        experiment_note = "Not reporting (draft or no experiment)."
     return f"""
-    <article class="card">
-      <div class="card-inner">
-        <div class="eyebrow">{_esc(spec["eyebrow"])}</div>
-        <h3>{_esc(spec["title"])}</h3>
-        <p class="desc">{_esc(spec["description"])}</p>
-        <div class="preview{preview_class}">
-          <div class="label">rendered variant</div>
-          <div class="copy">{_esc(preview_copy)}</div>
-        </div>
-        <div class="card-foot">
-          <div class="value">value <code>{_esc(value)}</code> · variant <code>{_esc(variant)}</code></div>
-          <div class="state"><span class="dot {on_class}"></span>{state_text}</div>
-        </div>
-        <div class="trace">{experiment_note}</div>
+    <article class="flag-card">
+      <div class="flag-top">
+        <span class="mono-label">{_esc(spec["eyebrow"])}</span>
+        <span class="chip {state_class}">{state_text}</span>
       </div>
+      <h3>{_esc(spec["title"])}</h3>
+      <p class="flag-desc">{_esc(spec["description"])}</p>
+      <div class="flag-preview">
+        <p class="mono-label">Rendered variant</p>
+        <p class="flag-copy">{_esc(preview_copy)}</p>
+      </div>
+      <div class="flag-foot">
+        <div><span>Value</span><code>{_esc(value)}</code></div>
+        <div><span>Variant</span><code>{_esc(variant)}</code></div>
+      </div>
+      <p class="flag-note">{experiment_note}</p>
     </article>
     """
 
@@ -192,34 +192,50 @@ def _render_identity_summary(
     country: str,
     platform: str,
     focus: Optional[str],
-) -> Tuple[str, str, str, str]:
+) -> Tuple[str, str, str]:
     if not evaluation:
-        return "", "", "", '<div class="notice">Start the lab, then reload this page.</div>'
+        empty_readout = (
+            '<div class="identity-readout">'
+            '<div class="identity-head"><p class="mono-label">Identity readout</p></div>'
+            '<p class="identity-empty">Start the lab, then reload this page to evaluate an identity.</p>'
+            "</div>"
+        )
+        empty_trace = '<p class="empty">No evaluation yet. Start the lab and reload.</p>'
+        empty_cards = '<p class="empty">No live flags loaded. Start Flagsmith and reload.</p>'
+        return empty_readout, empty_cards, empty_trace
     bucket = evaluation["bucket"]
     flags = evaluation["flags"]
     identity_meta = (
-        '<div class="identity-meta">'
-        f'<span class="pill lime">bucket <strong>{bucket}</strong></span>'
-        f'<span class="pill">country <strong>{_esc(country)}</strong></span>'
-        f'<span class="pill">platform <strong>{_esc(platform)}</strong></span>'
-        '<span class="pill">traits persisted</span>'
+        '<div class="identity-readout">'
+        '<div class="identity-head">'
+        '<p class="mono-label">Identity readout</p>'
+        '<span class="chip chip--neutral">Traits persisted</span>'
         "</div>"
-    )
-    trace = (
-        '<div class="trace"><b>POST</b> /api/v1/identities/ · '
-        f"X-Environment-Key: •••• · identifier={_esc(identifier)}</div>"
+        '<div class="bucket-block">'
+        f'<span class="bucket-value">{bucket}</span>'
+        '<span class="bucket-label">Stable bucket trait</span>'
+        "</div>"
+        '<dl class="identity-grid">'
+        f'<div><dt>Identifier</dt><dd>{_esc(identifier)}</dd></div>'
+        f'<div><dt>Country</dt><dd>{_esc(country)}</dd></div>'
+        f'<div><dt>Platform</dt><dd>{_esc(platform)}</dd></div>'
+        "</dl>"
+        '<p class="trace-line"><span class="trace-method">POST</span>'
+        '<span class="trace-sep">·</span>/api/v1/identities/'
+        '<span class="trace-sep">·</span>X-Environment-Key: ••••</p>'
+        "</div>"
     )
     selected = [focus] if focus in FLAGS else list(FLAGS)
     cards = "".join(flag_card(name, flags[name]) for name in selected)
     trace_grid = (
-        '<div class="trace-grid">'
-        f'<div class="trace-item"><span>identity</span><strong>{_esc(identifier)}</strong></div>'
-        f'<div class="trace-item"><span>bucket trait</span><strong>{bucket}</strong></div>'
-        f'<div class="trace-item"><span>country / platform</span><strong>{_esc(country)} / {_esc(platform)}</strong></div>'
-        '<div class="trace-item"><span>edge endpoint</span><strong>POST /api/v1/identities/</strong></div>'
-        "</div>"
+        '<dl class="trace-grid">'
+        f'<div class="trace-item"><dt>Identity</dt><dd>{_esc(identifier)}</dd></div>'
+        f'<div class="trace-item"><dt>Bucket trait</dt><dd>{bucket}</dd></div>'
+        f'<div class="trace-item"><dt>Country / platform</dt><dd>{_esc(country)} / {_esc(platform)}</dd></div>'
+        '<div class="trace-item"><dt>Edge endpoint</dt><dd>POST /api/v1/identities/</dd></div>'
+        "</dl>"
     )
-    return identity_meta, trace, cards, trace_grid
+    return identity_meta, cards, trace_grid
 
 
 def render_page(
@@ -231,17 +247,22 @@ def render_page(
     error: str,
     api_url: str,
 ) -> str:
-    active = focus or "home"
+    active = {"pricing_banner": "pricing", "onboarding_tip": "onboarding"}.get(focus, "home")
     nav = [("home", "/", "Home"), ("pricing", "/pricing", "Pricing"), ("onboarding", "/onboarding", "Onboarding")]
     nav_html = "".join(
-        f'<a class="{"active" if key == active else ""}" href="{href}">{label}</a>'
+        f'<a class="{"active" if key == active else ""}" href="{href}" '
+        f'aria-current="{"page" if key == active else "false"}">{label}</a>'
         for key, href, label in nav
     )
     api_params = urllib.parse.urlencode({"identifier": identifier, "country": country, "platform": platform})
-    identity_meta, trace, cards, trace_panel_body = _render_identity_summary(
+    identity_meta, cards, trace_panel_body = _render_identity_summary(
         evaluation, identifier, country, platform, focus
     )
-    notice = f'<div class="notice"><strong>Evaluation failed.</strong> {_esc(error)}</div>' if error else ""
+    notice = (
+        f'<div class="alert alert--negative"><strong>Evaluation failed.</strong> {_esc(error)}</div>'
+        if error
+        else ""
+    )
     section_title = "Live experiment flags" if not focus else f"{FLAGS[focus]['title']} · live flag"
     return _load_template().substitute(
         section_title=_esc(section_title),
@@ -253,7 +274,6 @@ def render_page(
         mobile_selected="selected" if platform == "mobile" else "",
         desktop_selected="selected" if platform == "desktop" else "",
         identity_meta=identity_meta,
-        trace=trace,
         notice=notice,
         cards=cards,
         trace_panel_body=trace_panel_body,
@@ -307,10 +327,19 @@ class Handler(BaseHTTPRequestHandler):
         api_url = self.server.api_url  # type: ignore[attr-defined]
         env_key = self.server.env_key  # type: ignore[attr-defined]
 
-        if parsed.path == "/static/styles.css":
-            css = (STATIC_DIR / "styles.css").read_bytes()
-            self._send(200, css, "text/css; charset=utf-8")
-            return
+        if parsed.path.startswith("/static/"):
+            rel = parsed.path[len("/static/"):]
+            target = (STATIC_DIR / rel).resolve()
+            static_root = STATIC_DIR.resolve()
+            if target.is_file() and static_root in target.parents:
+                if target.suffix == ".css":
+                    content_type = "text/css; charset=utf-8"
+                elif target.suffix == ".woff2":
+                    content_type = "font/woff2"
+                else:
+                    content_type = "application/octet-stream"
+                self._send(200, target.read_bytes(), content_type)
+                return
         if parsed.path == "/api/health":
             self._json(
                 200,

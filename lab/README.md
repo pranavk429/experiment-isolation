@@ -77,6 +77,27 @@ clean drafts sharing `us_mobile`. No HTTP 409 and no manual reset are required.
 | Storefront | http://localhost:8020 |
 | Overlap dashboard | http://localhost:8022 |
 
+### Demo deep links
+
+Flagsmith environment pages use the environment **API key**, not the numeric
+environment id. Segments are a project-level page, not an environment page.
+
+```bash
+source lab/.env
+echo "http://localhost:8010/project/1/environment/$LAB_DEV_ENV_KEY/experiments"
+echo "http://localhost:8010/project/1/segments"
+```
+
+Using `/project/1/environment/1/...` returns 403s in the browser and the
+Experiments page shows "Data warehouse not configured". Using
+`/project/1/environment/1/segments` is not a route and shows
+"Oops, we can't seem to find this page!". Both are URL mistakes, not lab faults.
+
+`bash lab/run.sh reset` wipes the database and regenerates the admin password
+and the Development environment key, so the experiments URL above changes
+after every reset. Re-run the command to print the current link and log in
+again with the password from `lab/.env`.
+
 ### Admin login
 
 The admin email is `admin@isolation-lab.local`. The generated password is stored
